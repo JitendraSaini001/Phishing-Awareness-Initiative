@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Smooth Gradient Background */
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1e2b3a);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #e4ebf5;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        @keyframes gradientBG {
+            0% {background-position: 0% 50%;}
+            50% {background-position: 100% 50%;}
+            100% {background-position: 0% 50%;}
+        }
+
+        /* Sticky Glassmorphic Navbar */
+        header {
+            backdrop-filter: blur(15px);
+            background: rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            text-align: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1 {
+            margin: 0;
+            font-size: 2.4rem;
+            background: linear-gradient(90deg, #ff6ec4, #7873f5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        .hamburger {
+            display: none; /* Hidden by default */
+            font-size: 30px;
+            cursor: pointer;
+            color: #fff;
+        }
+        nav {
+            display: flex;
+            flex-wrap: nowrap; /* Prevent wrapping on larger screens */
+            justify-content: center; /* Center the links */
+            margin-top: 8px;
+        }
+        nav a {
+            flex: 1 1 auto; /* Allow links to take up space */
+            text-align: center; /* Center text in each link */
+            color: #fff;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        nav a:hover {
+            background: linear-gradient(90deg, #ff6ec4, #7873f5);
+            color: #0a0f14;
+            box-shadow: 0 0 10px rgba(255, 110, 196, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .hamburger {
+                display: block; /* Show hamburger on small screens */
+            }
+            nav {
+                display: none; /* Hide navbar by default on small screens */
+                flex-direction: column; /* Stack links vertically */
+            }
+            nav.active {
+                display: flex; /* Show navbar when active */
+            }
+            nav a {
+                flex: 1 1 45%; /* Adjust to take up to 45% of the width on smaller screens */
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav a {
+                flex: 1 1 100%; /* Full width for each link on very small screens */
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            margin-top: 60px; /* To avoid overlap with fixed header */
+        }
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #ff6ec4, #7873f5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            max-width: 600px;
+            margin-bottom: 20px;
+        }
+        .hero button {
+            background: linear-gradient(90deg, #ff6ec4, #7873f5);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+        .hero button:hover { transform: scale(1.05); }
+
+        /* Dark Mode */
+        .dark-mode {
+            background: #121212;
+            color: #e4ebf5;
+        }
+        .dark-mode header { background: rgba(0,0,0,0.8); }
+        .dark-mode section { background: rgba(255,255,255,0.05); }
+
+        .toggle-btn {
+            background: #ff6ec4;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        /* Content Wrapper */
+        .content {
+            padding: 120px 20px 40px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* Section Styling */
+        section {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeUp 0.8s ease forwards;
+        }
+        section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+        @keyframes fadeUp {
+            0% {opacity: 0; transform: translateY(20px);}
+            100% {opacity: 1; transform: translateY(0);}
+        }
+
+        /* Headings */
+        h2 {
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #ff6ec4, #7873f5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        h3 {
+            color: #ff6ec4;
+            margin-top: 15px;
+        }
+
+        /* Images */
+        .image-container {
+            text-align: center;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .image-container img {
+            max-width: 250px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .image-container img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255,110,196,0.6);
+        }
+
+        /* List Styling */
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            margin: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        li::before {
+            content: "✔";
+            position: absolute;
+            left: 0;
+            color: #ff6ec4;
+        }
+
+        /* Buttons */
+        .button {
+            background: linear-gradient(90deg, #ff6ec4, #7873f5);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .button:hover {
+            background: linear-gradient(90deg, #7873f5, #ff6ec4);
+            box-shadow: 0 0 15px rgba(255,110,196,0.6);
+            transform: scale(1.05);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav a {display: inline-block; margin: 5px;}
+            h1 {font-size: 1.8rem;}
+            h2 {font-size: 1.4rem;}
+            .image-container img {max-width: 180px;}
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background: #e4ebf5;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .progress-bar {
+            height: 10px;
+            background: #ff6ec4;
+            width: 0;
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+
+        /* FAQ Section */
+        .faq {
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .faq h4 {
+            cursor: pointer;
+            margin: 0;
+            color: #ff6ec4;
+        }
+        .faq-content {
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Phishing Awareness</h1>
+    <div class="hamburger" onclick="toggleMenu()">☰</div>
+    <nav id="navbar">
+        <a href="#what-is-phishing">What is Phishing?</a>
+        <a href="#how-to-recognize">How to Recognize</a>
+        <a href="#protect-yourself">Protect Yourself</a>
+        <a href="#report-phishing">Report Phishing</a>
+        <a href="#quizzes">Quizzes</a>
+        <a href="#real-time-threats">Real-Time Threat Examples</a>
+        <a href="#case-studies">Case Studies</a>
+        <a href="#faqs">FAQs</a>
+    </nav>
+    <button class="toggle-btn" onclick="toggleDarkMode()">🌙</button>
+</header>
+
+<section class="hero">
+    <h2>Stay Safe from Phishing Attacks</h2>
+    <p>Learn how to identify phishing emails, protect your information, and test your awareness with interactive quizzes.</p>
+    <button onclick="document.getElementById('what-is-phishing').scrollIntoView({behavior:'smooth'})">Start Learning</button>
+</section>
+
+<div class="content">
+
+    <div class="search-container">
+        <input type="text" placeholder="Search for information..." id="search-bar" onkeyup="searchFunction()">
+    </div>
+
+    <section id="what-is-phishing">
+        <h2>What is Phishing?</h2>
+        <p>Phishing is a type of cyber attack where attackers pretend to be someone you trust—like a bank, government agency, or popular company—in order to trick you into giving away sensitive information such as passwords, credit card numbers, bank account details, or OTPs.</p>
+        <div class="image-container">
+            <img src="./32b2f013-872e-4cbb-bd56-1b9707dc4bcf.jpeg" alt="Phishing Example">
+        </div>
+        <p>The goal of phishing is to steal money, gain access to accounts, or install malware on your device without your knowledge.</p>
+
+        <h3>How Does Phishing Work?</h3>
+        <p>Phishers usually send a fake message (email, SMS, social media, or phone call) that looks real and creates a sense of urgency, fear, or excitement. They ask you to click a link, download an attachment, or enter your credentials. Once you do this, they can steal your identity, hijack your accounts, or infect your device.</p>
+
+        <h3>Types of Phishing Attacks</h3>
+        <p><strong>1. Email Phishing:</strong> Fake emails that look like they're from known companies (e.g., your bank, Amazon).</p>
+        <p><strong>2. Spear Phishing:</strong> Targeted phishing aimed at a specific person or organization using personal info.</p>
+        <p><strong>3. Smishing:</strong> Phishing through SMS messages that contain malicious links or requests.</p>
+        <p><strong>4. Vishing:</strong> Voice phishing—attackers call you pretending to be from a trusted organization.</p>
+        <p><strong>5. Pharming:</strong> Redirects you to a fake website even if you typed the correct address.</p>
+        <p><strong>6. Clone Phishing:</strong> An exact copy of a previous email you received, but with a dangerous attachment or link.</p>
+
+        <h3>Common Warning Signs</h3>
+        <p class="warning-sign">• Urgent or threatening language (e.g., "Act now!", "Your account will be locked")</p>
+        <p>• Suspicious links – always hover to check the real URL</p>
+        <p>• Poor grammar or spelling errors</p>
+        <p>• Unknown sender email addresses</p>
+        <p>• Requests for sensitive information</p>
+    </section>
+
+    <section id="how-to-recognize">
+        <h2>How to Recognize Phishing Attempts</h2>
+        <div class="image-container">
+            <img src="./phising1.png" alt="Recognizing Phishing">
+        </div>
+        <p>Phishing attempts are often disguised as legitimate messages, but there are several warning signs that can help you recognize them. Being able to spot these signs early can protect you from identity theft, financial loss, and account compromise.</p>
+
+        <h3>⚠️ Common Signs of a Phishing Attempt</h3>
+        <p><strong>1. Urgent or Threatening Language:</strong> Messages that try to create panic or urgency such as “Your account will be closed!” or “Immediate action required!”</p>
+        <p><strong>2. Suspicious Links:</strong> Hover over links to see the actual URL. If the link doesn’t match the sender’s claimed website or looks odd (e.g., contains misspelled words or strange domains), it's likely a phishing link.</p>
+        <p><strong>3. Unexpected Attachments:</strong> Emails with random attachments or unfamiliar file formats may contain malware. Do not download or open them unless you're sure they're safe.</p>
+        <p><strong>4. Generic Greetings:</strong> Phishing emails often use phrases like “Dear User” or “Dear Customer” instead of your actual name, because the sender doesn’t know who you really are.</p>
+        <p><strong>5. Poor Spelling and Grammar:</strong> Many phishing messages contain noticeable grammatical errors, awkward phrasing, or odd sentence structures.</p>
+        <p><strong>6. Requests for Personal Information:</strong> Legitimate companies will never ask for sensitive data like your password, OTP, or credit card details via email or text.</p>
+        <p><strong>7. Fake Email Addresses:</strong> Check the sender’s email address closely. Phishing emails may come from addresses that look similar to real ones (e.g., support@paypaI.com with an uppercase "I" instead of a lowercase "l").</p>
+        <p><strong>8. Too Good to Be True Offers:</strong> If a message claims you've won a prize, lottery, or reward without any reason, it's likely a scam.</p>
+
+        <h3>🛡️ Stay Safe by Staying Aware</h3>
+        <p>Always think before clicking any link, downloading an attachment, or entering your information. If something feels off, trust your instincts and double-check by contacting the organization directly using official contact methods.</p>
+    </section>
+
+    <section id="protect-yourself">
+        <h2>Protect Yourself from Phishing</h2>
+        <div class="image-container">
+            <img src="./phising3.png" alt="Protect Yourself">
+        </div>
+        <p>Here are some steps you can take to protect yourself:</p>
+        <ul>
+            <li>Use strong, unique passwords for different accounts.</li>
+            <li>Enable two-factor authentication (2FA) wherever possible.</li>
+            <li>Keep your software and antivirus programs up to date.</li>
+            <li>Be cautious when sharing personal information online.</li>
+            <li>Educate yourself and others about phishing tactics.</li>
+        </ul>
+    </section>
+
+    <section id="report-phishing">
+        <h2>Report Phishing Attempts</h2>
+        <div class="image-container">
+            <img src="./report.png" alt="Report Phishing">
+        </div>
+        <p>If you receive a suspicious email, message, or phone call that you believe is a phishing attempt, it's important to report it immediately. Reporting helps protect others and supports organizations and cybersecurity teams in stopping these threats.</p>
+
+        <h3>📨 How to Report a Phishing Email</h3>
+        <p><strong>1. Do Not Click on Any Links or Download Attachments:</strong> Always avoid interacting with suspicious messages.</p>
+                <p><strong>2. Use the "Report" Feature:</strong> Most email services (like Gmail or Outlook) have built-in reporting tools:</p>
+        <ul>
+            <li><a href="https://support.google.com/mail/answer/8253?hl=en" target="_blank">Report phishing in Gmail</a></li>
+            <li><a href="https://support.microsoft.com/en-us/office/how-do-i-report-abuse-or-phishing-in-outlook-com-0d882ea5-eedc-4bed-aebc-079ffa1105a3" target="_blank">Report phishing in Outlook</a></li>
+        </ul>
+        <p><strong>3. Forward the Email to Authorities:</strong> You can forward the phishing email to the following addresses:</p>
+        <ul>
+            <li>India: <a href="mailto:report.phishing@cybercrime.gov.in">report.phishing@cybercrime.gov.in</a></li>
+            <li>USA (US-CERT): <a href="mailto:phishing-report@us-cert.gov">phishing-report@us-cert.gov</a></li>
+            <li>Global (APWG): <a href="mailto:reportphishing@apwg.org">reportphishing@apwg.org</a></li>
+        </ul>
+        <p><strong>4. Inform the Impersonated Company:</strong> Visit the official website of the company that was impersonated and look for their fraud or abuse reporting page.</p>
+        <p><strong>5. Report to National Cybercrime Portal (India):</strong> Visit <a href="https://www.cybercrime.gov.in/" target="_blank">cybercrime.gov.in</a> to file an official complaint with law enforcement.</p>
+    </section>
+
+    <section id="quizzes">
+        <h2>Quizzes</h2>
+        <div class="quiz-container">
+            <h3 class="quiz-question">1. What is phishing?</h3>
+            <div class="quiz-answer">
+                <input type="radio" name="q1" value="a"> A type of fishing<br>
+                <input type="radio" name="q1" value="b"> A cyber attack to steal information<br>
+                <input type="radio" name="q1" value="c"> A social engineering tactic<br>
+                <input type="radio" name="q1" value="d"> Both b and c<br>
+            </div>
+
+            <h3 class="quiz-question">2. Which of the following is a sign of phishing?</h3>
+            <div class="quiz-answer">
+                <input type="radio" name="q2" value="a"> Generic greetings<br>
+                <input type="radio" name="q2" value="b"> Urgent requests for information<br>
+                <input type="radio" name="q2" value="c"> Poor grammar<br>
+                <input type="radio" name="q2" value="d"> All of the above<br>
+            </div>
+
+            <h3 class="quiz-question">3. What should you do if you receive a suspicious email?</h3>
+            <div class="quiz-answer">
+                <input type="radio" name="q3" value="a"> Click on the links to check<br>
+                <input type="radio" name="q3" value="b"> Report it immediately<br>
+                <input type="radio" name="q3" value="c"> Ignore it<br>
+                <input type="radio" name="q3" value="d"> Forward it to friends<br>
+            </div>
+
+            <h3 class="quiz-question">4. What is spear phishing?</h3>
+            <div class="quiz-answer">
+                <input type="radio" name="q4" value="a"> Phishing aimed at a large group<br>
+                <input type="radio" name="q4" value="b"> Targeted phishing aimed at a specific individual<br>
+                <input type="radio" name="q4" value="c"> Phishing through social media<br>
+                <input type="radio" name="q4" value="d"> None of the above<br>
+            </div>
+
+            <h3 class="quiz-question">5. Which of the following is a common phishing tactic?</h3>
+            <div class="quiz-answer">
+                <input type="radio" name="q5" value="a"> Sending fake invoices<br>
+                <input type="radio" name="q5" value="b"> Creating fake websites<br>
+                <input type="radio" name="q5" value="c"> Using social engineering techniques<br>
+                <input type="radio" name="q5" value="d"> All of the above<br>
+            </div>
+
+            <button class="button" onclick="checkQuiz()">Submit Answers</button>
+            <div class="result" id="quiz-result"></div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="real-time-threats">
+        <h2>Real-Time Threat Examples</h2>
+        <div class="real-time-threats">
+            <div class="threat-example">
+                <strong>Example 1:</strong> A recent phishing email impersonating a popular bank requested users to verify their account details by clicking a link. Many users fell victim, leading to unauthorized transactions.
+            </div>
+            <div class="threat-example">
+                <strong>Example 2:</strong> A fake SMS claiming to be from a government agency warned recipients of a tax issue, urging them to click a link to resolve it. This led to several users providing personal information.
+            </div>
+            <div class="threat-example">
+                <strong>Example 3:</strong> A social media account was hacked and used to send messages to friends, asking for money due to an emergency. Many friends were tricked into sending money.
+            </div>
+        </div>
+    </section>
+
+    <section id="case-studies">
+        <h2>Case Studies</h2>
+        <div class="case-study">
+            <h3>Case Study 1: The Target Data Breach</h3>
+            <p>In 2013, hackers used phishing emails to gain access to Target's network, leading to the theft of 40 million credit and debit card numbers. The attackers sent emails to Target employees that appeared to be from a trusted vendor, tricking them into providing access to sensitive information.</p>
+        </div>
+        <div class="case-study">
+            <h3>Case Study 2: The Google Docs Phishing Attack</h3>
+            <p>In 2017, a phishing attack disguised as a Google Docs sharing request spread rapidly, tricking users into granting access to their Google accounts. The attackers used a fake Google login page to capture user credentials, affecting millions of users before it was contained.</p>
+        </div>
+        <div class="case-study">
+            <h3>Case Study 3: The Ubiquiti Networks Incident</h3>
+            <p>In 2015, Ubiquiti Networks fell victim to a phishing attack that resulted in a loss of $46.7 million. The attackers impersonated a vendor and sent emails to Ubiquiti employees, convincing them to transfer funds to accounts controlled by the attackers.</p>
+        </div>
+    </section>
+
+    <section id="faqs">
+        <h2>Frequently Asked Questions (FAQs)</h2>
+        <div class="faq">
+            <h4 onclick="toggleFAQ(this)">What should I do if I think I've been phished?</h4>
+            <div class="faq-content">
+                <p>If you suspect you've been a victim of phishing, change your passwords immediately, enable two-factor authentication, and report the incident to your email provider and relevant authorities.</p>
+            </div>
+        </div>
+        <div class="faq">
+            <h4 onclick="toggleFAQ(this)">How can I tell if an email is legitimate?</h4>
+            <div class="faq-content">
+                <p>Check for spelling errors, generic greetings, and suspicious links. Always verify the sender's email address and look for signs of urgency or threats.</p>
+            </div>
+        </div>
+        <div class="faq">
+            <h4 onclick="toggleFAQ(this)">Can phishing happen on social media?</h4>
+            <div class="faq-content">
+                <p>Yes, phishing can occur on social media through fake accounts, messages, or links. Always verify the source before clicking on links or providing personal information.</p>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <p>&copy; 2025 Phishing Awareness Initiative</p>
+</footer>
+
+<script>
+    function checkQuiz() {
+        let score = 0;
+        const totalQuestions = 5;
+        const progressBar = document.getElementById('progress-bar');
+        let progress = 0;
+
+        // Check answers for question 1
+        const q1 = document.querySelector('input[name="q1"]:checked');
+        if (q1) {
+            if (q1.value === 'd') {
+                score++;
+            } else {
+                alert("Question 1: Correct answer is 'Both b and c'.");
+            }
+            progress += 20;
+        } else {
+            alert("Please answer Question 1.");
+        }
+
+        // Check answers for question 2
+        const q2 = document.querySelector('input[name="q2"]:checked');
+        if (q2) {
+            if (q2.value === 'd') {
+                score++;
+            } else {
+                alert("Question 2: Correct answer is 'All of the above'.");
+            }
+            progress += 20;
+        } else {
+            alert("Please answer Question 2.");
+        }
+
+        // Check answers for question 3
+        const q3 = document.querySelector('input[name="q3"]:checked');
+        if (q3) {
+            if (q3.value === 'b') {
+                score++;
+            } else {
+                alert("Question 3: Correct answer is 'Report it immediately'.");
+            }
+            progress += 20;
+        } else {
+            alert("Please answer Question 3.");
+        }
+
+        // Check answers for question 4
+        const q4 = document.querySelector('input[name="q4"]:checked');
+        if (q4) {
+            if (q4.value === 'b') {
+                score++;
+            } else {
+                alert("Question 4: Correct answer is 'Targeted phishing aimed at a specific individual'.");
+            }
+            progress += 20;
+        } else {
+            alert("Please answer Question 4.");
+        }
+
+        // Check answers for question 5
+        const q5 = document.querySelector('input[name="q5"]:checked');
+        if (q5) {
+            if (q5.value === 'd') {
+                score++;
+            } else {
+                alert("Question 5: Correct answer is 'All of the above'.");
+            }
+            progress += 20;
+        } else {
+            alert("Please answer Question 5.");
+        }
+
+        // Display the result if all questions are answered
+        const resultDiv = document.getElementById('quiz-result');
+        resultDiv.innerHTML = `You scored ${score} out of ${totalQuestions}.`;
+
+        // Update progress bar
+        progressBar.style.width = `${progress}%`;
+    }
+
+    function toggleFAQ(element) {
+        const content = element.nextElementSibling;
+        content.style.display = content.style.display === "block" ? "none" : "block";
+    }
+
+    function toggleMenu() {
+        const navbar = document.getElementById('navbar');
+        navbar.classList.toggle('active');
+    }
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+    }
+
+    function searchFunction() {
+        const input = document.getElementById('search-bar');
+        const filter = input.value.toLowerCase();
+        const sections = document.querySelectorAll('section');
+
+        sections.forEach(section => {
+            const text = section.textContent || section.innerText;
+            section.style.display = text.toLowerCase().includes(filter) ? "" : "none";
+        });
+    }
+</script>
+
+</body>
+</html>
